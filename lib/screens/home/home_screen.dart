@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/app_haptics.dart';
 import '../../core/animations/flowin_page_routes.dart';
 import '../../core/animations/staggered_reveal.dart';
 import '../../core/design_system/flowin_colors.dart';
+import '../../core/design_system/flowin_motion.dart';
 import '../../core/design_system/flowin_spacing.dart';
 import '../../core/design_system/flowin_typography.dart';
 import '../../shared/widgets/flowin_button.dart';
@@ -17,8 +19,75 @@ import '../detail/product_detail_screen.dart';
 import '../main_navigation_screen.dart';
 import '../tracking/live_delivery_tracking_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  static const int _pageSize = 10;
+
+  final ScrollController _scrollController = ScrollController();
+  int _visibleLimit = _pageSize;
+  int _totalProducts = 0;
+  String _lastFilterSignature = '';
+  DateTime _lastLoadAt = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _showScrollToTop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+
+    final shouldShowTop = position.pixels > 360;
+    if (shouldShowTop != _showScrollToTop) {
+      setState(() => _showScrollToTop = shouldShowTop);
+    }
+
+    if (_visibleLimit >= _totalProducts) return;
+    final now = DateTime.now();
+    if (now.difference(_lastLoadAt).inMilliseconds < 350) return;
+    if (position.pixels >= position.maxScrollExtent - 120) {
+      _loadMore();
+    }
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    AppHaptics.light();
+    if (FlowinMotion.isReduced(context)) {
+      _scrollController.jumpTo(0);
+    } else {
+      _scrollController.animateTo(
+        0,
+        duration: FlowinDurations.slow,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _loadMore() {
+    if (_visibleLimit >= _totalProducts) return;
+    _lastLoadAt = DateTime.now();
+    setState(() {
+      _visibleLimit = (_visibleLimit + _pageSize).clamp(0, _totalProducts);
+    });
+  }
 
   void _openFilterSheet(BuildContext context) {
     showModalBottomSheet<void>(
@@ -33,17 +102,34 @@ class HomeScreen extends StatelessWidget {
     final appState = FlowinScope.of(context);
     final firstName = appState.userName.split(' ').first;
     final products = appState.filteredProducts;
+    _totalProducts = products.length;
+
+    final filterSignature =
+        '${appState.searchQuery}|${appState.selectedBrands.join(',')}|${appState.selectedLiters}|${appState.maxPrice}|${appState.sortOption.index}';
+    if (_lastFilterSignature != filterSignature) {
+      _lastFilterSignature = filterSignature;
+      _visibleLimit = _pageSize;
+    }
+
+    final visibleCount =
+        products.length < _visibleLimit ? products.length : _visibleLimit;
+    final hasMore = visibleCount < products.length;
     final hasInProgress =
         appState.orders.any((o) => o.status == 'In Progress');
 
+    final animDuration = FlowinMotion.resolve(context, FlowinDurations.fast);
+
     return SafeArea(
       bottom: false,
-      child: Column(
+      child: Stack(
         children: [
-          const FlowinHeader(showBrandLogo: true, showNotification: true),
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
+          Column(
+            children: [
+              const FlowinHeader(showBrandLogo: true, showNotification: true),
+              Expanded(
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
                 // Hero Greeting & Active Delivery Strip
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
@@ -163,7 +249,16 @@ class HomeScreen extends StatelessWidget {
                     onTap: appState.resetFilters,
                   ),
                   const SizedBox(width: 8),
-                  for (final brand in ['Aqua', 'Vit', 'Pristine', 'Le Minerale']) ...[
+                  for (final brand in const [
+                    'Aqua',
+                    'Vit',
+                    'Pristine',
+                    'Le Minerale',
+                    'Cleo',
+                    'Amidis',
+                    'Club',
+                    'Flowin',
+                  ]) ...[
                     FilterChipWidget(
                       title: brand,
                       selected: appState.selectedBrands.contains(brand),
@@ -189,6 +284,14 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
+          // Subscription Spotlight Banner (placed above long catalog for easy discovery)
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, 2),
+            sliver: SliverToBoxAdapter(
+              child: SubscriptionBanner(),
+            ),
+          ),
+
           // Catalog heading
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
@@ -206,7 +309,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${products.length} items',
+                    hasMore
+                        ? '$visibleCount / ${products.length} items'
+                        : '${products.length} items',
                     style: FlowinTypography.caption.copyWith(
                       color: FlowinColors.primary,
                       fontWeight: FontWeight.w600,
@@ -259,9 +364,14 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else ...[
             SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                0,
+                20,
+                hasMore ? 14 : FlowinSpacing.navBarClearance,
+              ),
               sliver: SliverLayoutBuilder(
                 builder: (context, constraints) {
                   final width = constraints.crossAxisExtent;
@@ -277,47 +387,114 @@ class HomeScreen extends StatelessWidget {
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
                         final product = products[index];
-                        return StaggeredReveal(
-                          index: index,
-                          child: ProductCard(
-                            product: product,
-                            onGoToCart: () =>
-                                MainNavigationScreen.goToTab(context, 2),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                FlowinPageRoute.fadeScale(
-                                  ProductDetailScreen(product: product),
-                                ),
-                              );
-                            },
+                        return RepaintBoundary(
+                          child: StaggeredReveal(
+                            index: index,
+                            child: ProductCard(
+                              product: product,
+                              onGoToCart: () =>
+                                  MainNavigationScreen.goToTab(context, 2),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  FlowinPageRoute.fadeScale(
+                                    ProductDetailScreen(product: product),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         );
                       },
-                      childCount: products.length,
+                      childCount: visibleCount,
                     ),
                   );
                 },
               ),
             ),
-
-          // Subscription Spotlight Banner
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              22,
-              20,
-              FlowinSpacing.navBarClearance,
-            ),
+            if (hasMore)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  4,
+                  20,
+                  FlowinSpacing.navBarClearance,
+                ),
                 sliver: SliverToBoxAdapter(
-                  child: SubscriptionBanner(),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Showing $visibleCount of ${products.length} products',
+                        style: FlowinTypography.caption,
+                      ),
+                      const SizedBox(height: 10),
+                      FlowinButton(
+                        label:
+                            'Load More (${(products.length - visibleCount).clamp(1, _pageSize)})',
+                        icon: Icons.expand_more_rounded,
+                        variant: FlowinButtonVariant.tinted,
+                        expand: false,
+                        height: 42,
+                        onPressed: _loadMore,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+          ],
             ],
           ),
         ),
       ],
     ),
-  );
+          Positioned(
+            right: 20,
+            bottom: FlowinSpacing.navBarClearance + 14,
+            child: IgnorePointer(
+              ignoring: !_showScrollToTop,
+              child: AnimatedOpacity(
+                opacity: _showScrollToTop ? 1.0 : 0.0,
+                duration: animDuration,
+                child: AnimatedScale(
+                  scale: _showScrollToTop ? 1.0 : 0.8,
+                  duration: animDuration,
+                  curve: FlowinCurves.spring,
+                  child: Tooltip(
+                    message: 'Back to top',
+                    child: Material(
+                      color: Colors.transparent,
+                      shape: const CircleBorder(),
+                      elevation: 0,
+                      child: InkWell(
+                        onTap: _scrollToTop,
+                        customBorder: const CircleBorder(),
+                        child: Ink(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            gradient: FlowinColors.oceanGradient,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              width: 1.5,
+                            ),
+                            boxShadow: FlowinShadows.primaryGlow,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_upward_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -122,7 +122,7 @@ class _LiveDeliveryTrackingScreenState extends State<LiveDeliveryTrackingScreen>
               children: [
                 // Base styled map raster + mineral ocean atmosphere tint
                 Image.asset(
-                  'assets/images/tracking_map.png',
+                  'assets/images/scenes/jakarta_tracking_map.png',
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
                     decoration: const BoxDecoration(

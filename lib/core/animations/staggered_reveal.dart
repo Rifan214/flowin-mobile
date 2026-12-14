@@ -32,7 +32,9 @@ class _StaggeredRevealState extends State<StaggeredReveal>
   @override
   void initState() {
     super.initState();
-    final delayMs = (widget.index.clamp(0, 8)) * 45;
+    final effectiveIndex =
+        widget.index < 8 ? widget.index : (widget.index % 4);
+    final delayMs = effectiveIndex * 35;
     final totalDuration =
         Duration(milliseconds: widget.duration.inMilliseconds + delayMs);
     final startFraction = delayMs / totalDuration.inMilliseconds;

@@ -69,13 +69,17 @@ class SubscriptionBanner extends StatelessWidget {
                                 color: Colors.white,
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                activePlan != null
-                                    ? 'ACTIVE: ${activePlan.title.toUpperCase()}'
-                                    : 'SMART REFILL PASS',
-                                style: FlowinTypography.overline.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 10,
+                              Flexible(
+                                child: Text(
+                                  activePlan != null
+                                      ? 'ACTIVE: ${activePlan.title.toUpperCase()}'
+                                      : 'SMART REFILL PASS',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FlowinTypography.overline.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 9.5,
+                                  ),
                                 ),
                               ),
                             ],

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'core/design_system/flowin_theme.dart';
 import 'screens/onboarding/onboarding_screen.dart';
+import 'screens/support/help_support_screen.dart';
 import 'state/flowin_app_state.dart';
 
 void main() {
@@ -56,6 +57,7 @@ class _FlowinAppState extends State<FlowinApp> {
           );
         },
         home: const OnboardingScreen(),
+        routes: {'/help-support': (_) => const HelpSupportScreen()},
       ),
     );
   }

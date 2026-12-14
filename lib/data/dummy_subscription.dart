@@ -3,38 +3,36 @@ import '../models/subscription_plan.dart';
 const List<SubscriptionPlan> dummySubscriptions = [
   SubscriptionPlan(
     title: 'Weekly',
-    price: 15,
+    price: 75000,
     description:
         'Perfect for active households staying consistently hydrated.',
     features: [
       '4 deliveries per month',
       'Priority delivery window',
-      'Free delivery',
+      'Free express delivery',
     ],
   ),
-
   SubscriptionPlan(
     title: 'Bi-Weekly',
-    price: 18,
-    description:
-        'A balanced approach for steady refreshment.',
+    price: 90000,
+    description: 'A balanced approach for steady home & studio refreshment.',
     badge: 'Most Popular',
     isPopular: true,
     features: [
       '2 deliveries per month',
       'Standard delivery',
+      'Free sanitized gallon swap',
     ],
   ),
-
   SubscriptionPlan(
     title: 'Monthly',
-    price: 20,
-    description:
-        'Ideal for bulk stocking or low-volume needs.',
+    price: 100000,
+    description: 'Ideal for bulk stocking or low-volume apartment needs.',
     badge: 'Save 20% on bulk',
     features: [
-      '1 delivery per month',
+      '1 bulk delivery per month',
       'Flexible scheduling',
+      'Dedicated depot stock',
     ],
   ),
 ];

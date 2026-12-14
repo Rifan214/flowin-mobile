@@ -14,6 +14,7 @@ import '../../widgets/settings_section.dart';
 import '../../widgets/settings_tile.dart';
 import '../auth/login_screen.dart';
 import '../subscription/subscription_screen.dart';
+import '../support/help_support_screen.dart';
 import 'payment_methods_screen.dart';
 import 'personal_information_screen.dart';
 
@@ -229,7 +230,30 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
+
+                  StaggeredReveal(
+                    index: 4,
+                    child: SettingsSection(
+                      title: 'Support & Help',
+                      children: [
+                        SettingsTile(
+                          icon: Icons.support_agent_rounded,
+                          title: 'Help & Support',
+                          subtitle: '24/7 hydration concierge & FAQs',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              FlowinPageRoute.sharedAxis(
+                                const HelpSupportScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
 
                   FlowinButton(
                     label: 'Sign Out',

@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fit: StackFit.expand,
                       children: [
                         Image.asset(
-                          'assets/images/login_water.png',
+                          'assets/images/scenes/login_hydration_hero.png',
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
                             decoration: const BoxDecoration(

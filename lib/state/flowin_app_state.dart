@@ -84,6 +84,7 @@ class FlowinAppState extends ChangeNotifier {
 
   void _initializeFromSeedData() {
     _catalog = List<Product>.from(dummyProducts);
+    _maxPrice = catalogMaxPrice;
     // Align seed cart item prices with IDR catalog units when imported from raw seed
     _cartItems = dummyCartItems
         .map(
@@ -114,9 +115,9 @@ class FlowinAppState extends ChangeNotifier {
   String _searchQuery = '';
   final Set<String> _selectedBrands = {};
   int? _selectedLiters;
-  double _maxPrice = 100000;
+  double _maxPrice = 220000;
   ProductSortOption _sortOption = ProductSortOption.recommended;
-  final Set<String> _favorites = {'Galon Aqua'};
+  final Set<String> _favorites = {'Galon Aqua 19L'};
 
   List<Product> get catalog => List.unmodifiable(_catalog);
   String get searchQuery => _searchQuery;
@@ -126,11 +127,43 @@ class FlowinAppState extends ChangeNotifier {
   ProductSortOption get sortOption => _sortOption;
   Set<String> get favorites => Set.unmodifiable(_favorites);
 
+  double get catalogMinPrice {
+    if (_catalog.isEmpty) return 15000;
+    final minP = _catalog.map((p) => p.price).reduce((a, b) => a < b ? a : b);
+    return ((minP / 5000).floor() * 5000).toDouble();
+  }
+
+  double get catalogMaxPrice {
+    if (_catalog.isEmpty) return 100000;
+    final maxP = _catalog.map((p) => p.price).reduce((a, b) => a > b ? a : b);
+    return ((maxP / 10000).ceil() * 10000).toDouble();
+  }
+
+  List<String> get availableBrands => const [
+        'Aqua',
+        'Vit',
+        'Pristine',
+        'Le Minerale',
+        'Cleo',
+        'Amidis',
+        'Club',
+        'Crystalline',
+        'Nestlé',
+        'Equil',
+        'Flowin',
+      ];
+
+  List<int> get availableVolumes {
+    final vols = _catalog.map((p) => p.liters).toSet().toList()
+      ..sort((a, b) => b.compareTo(a));
+    return vols;
+  }
+
   bool get hasActiveFilters =>
       _searchQuery.trim().isNotEmpty ||
       _selectedBrands.isNotEmpty ||
       _selectedLiters != null ||
-      _maxPrice < 100000 ||
+      _maxPrice < catalogMaxPrice ||
       _sortOption != ProductSortOption.recommended;
 
   List<Product> get filteredProducts {
@@ -215,7 +248,7 @@ class FlowinAppState extends ChangeNotifier {
     _searchQuery = '';
     _selectedBrands.clear();
     _selectedLiters = null;
-    _maxPrice = 100000;
+    _maxPrice = catalogMaxPrice;
     _sortOption = ProductSortOption.recommended;
     notifyListeners();
   }
@@ -367,10 +400,10 @@ class FlowinAppState extends ChangeNotifier {
         ? (_cartItems.length > 1
             ? '${_cartItems.first.name} +${_cartItems.length - 1}'
             : _cartItems.first.name)
-        : 'Galon Aqua';
+        : 'Galon Aqua 19L';
     final image = _cartItems.isNotEmpty
         ? _cartItems.first.image
-        : 'assets/images/gallon_aqua.jpg';
+        : 'assets/images/products/gallon_mineral_19l.png';
     final newOrder = Order(
       storeName: 'Flowin Central Depot',
       item: headlineItem,

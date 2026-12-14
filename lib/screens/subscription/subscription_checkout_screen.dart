@@ -12,6 +12,7 @@ import '../../widgets/address_card.dart';
 import '../../widgets/delivery_address_editor_sheet.dart';
 import '../../widgets/flowin_header.dart';
 import '../../widgets/payment_method_card.dart';
+import '../support/help_support_screen.dart';
 import 'subscription_payment_screen.dart';
 
 class SubscriptionCheckoutScreen extends StatefulWidget {
@@ -48,9 +49,15 @@ class _SubscriptionCheckoutScreenState
       body: SafeArea(
         child: Column(
           children: [
-            const FlowinHeader(
+            FlowinHeader(
               title: 'Plan Checkout',
-              rightIcon: Icon(Icons.help_outline_rounded),
+              rightIcon: const Icon(Icons.help_outline_rounded),
+              onRightIconPressed: () {
+                Navigator.push(
+                  context,
+                  FlowinPageRoute.sharedAxis(const HelpSupportScreen()),
+                );
+              },
             ),
             Expanded(
               child: SingleChildScrollView(

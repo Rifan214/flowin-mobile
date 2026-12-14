@@ -2,17 +2,17 @@ import '../models/cart_item.dart';
 
 const List<CartItem> dummyCartItems = [
   CartItem(
-    name: 'Spring Water',
-    image: 'assets/images/gallon_aqua.jpg',
-    description: '5 Gallon Jug',
-    price: 12.00,
-    quantity: 2,
+    name: 'Galon Aqua 19L',
+    image: 'assets/images/products/gallon_mineral_19l.png',
+    description: '19L • Mineral',
+    price: 69000,
+    quantity: 1,
   ),
   CartItem(
-    name: 'Purified Water',
-    image: 'assets/images/vit_purified.jpg',
-    description: '24 × 500ml Pack',
-    price: 18.50,
+    name: 'Aqua 600ml Case (24x)',
+    image: 'assets/images/products/case_bottle_600ml.png',
+    description: '14L • Bottle Case',
+    price: 68000,
     quantity: 1,
   ),
 ];

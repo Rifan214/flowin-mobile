@@ -1,11 +1,11 @@
 {
-    "name": "flowin",
-    "short_name": "flowin",
+    "name": "Flowin — Pure Hydration",
+    "short_name": "Flowin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F9FD",
+    "theme_color": "#0B63CE",
+    "description": "Premium water gallon ordering & express delivery app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

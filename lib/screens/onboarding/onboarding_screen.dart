@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Freshly sealed mountain & alkaline water gallons brought straight from depot to kitchen in under 45 minutes.',
       highlightStat: 'pH 7.8+',
       highlightLabel: 'Lab-Certified Purity',
-      image: 'assets/images/onboarding_bottle.jpg',
+      image: 'assets/images/scenes/onboarding_1_purity.png',
       badgeIcon: Icons.verified_rounded,
     ),
     _OnboardingSlideData(
@@ -58,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Pick weekly or bi-weekly plans, swap brands anytime, and save up to 20% with zero heavy lifting.',
       highlightStat: '45 min',
       highlightLabel: 'Avg. Doorstep ETA',
-      image: 'assets/images/gallon_aqua.jpg',
+      image: 'assets/images/scenes/onboarding_3_autorefill.png',
       badgeIcon: Icons.bolt_rounded,
     ),
     _OnboardingSlideData(
@@ -68,7 +68,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Follow your driver live on the map and return sanitized BPA-free gallons to eliminate single-use plastic.',
       highlightStat: '100%',
       highlightLabel: 'Sanitized Refill Loop',
-      image: 'assets/images/login_water.png',
+      image: 'assets/images/scenes/onboarding_2_delivery.png',
       badgeIcon: Icons.eco_rounded,
     ),
   ];

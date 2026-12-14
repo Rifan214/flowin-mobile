@@ -15,9 +15,6 @@ class FilterBottomSheet extends StatefulWidget {
 }
 
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
-  static const List<String> _brands = ['Aqua', 'Vit', 'Pristine', 'Le Minerale'];
-  static const List<int?> _volumes = [null, 19, 15];
-
   late Set<String> _brandsSelected;
   int? _litersSelected;
   late double _maxPrice;
@@ -37,11 +34,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     }
   }
 
-  void _resetLocal() {
+  void _resetLocal(FlowinAppState appState) {
     setState(() {
       _brandsSelected.clear();
       _litersSelected = null;
-      _maxPrice = 100000;
+      _maxPrice = appState.catalogMaxPrice;
       _sortOption = ProductSortOption.recommended;
     });
   }
@@ -74,7 +71,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               children: [
                 Text('Refine Catalog', style: FlowinTypography.headlineMedium),
                 TextButton(
-                  onPressed: _resetLocal,
+                  onPressed: () => _resetLocal(appState),
                   child: Text(
                     'Reset All',
                     style: FlowinTypography.titleMedium.copyWith(
@@ -92,7 +89,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _brands.map((brand) {
+              children: appState.availableBrands.map((brand) {
                 final active = _brandsSelected.contains(brand);
                 return FilterChip(
                   label: Text(brand),
@@ -120,13 +117,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             ),
             const SizedBox(height: 20),
 
-            Text('Bottle Volume', style: FlowinTypography.titleMedium),
+            Text('Bottle & Pack Volume', style: FlowinTypography.titleMedium),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
-              children: _volumes.map((liters) {
+              runSpacing: 8,
+              children: <int?>[null, ...appState.availableVolumes].map((liters) {
                 final active = _litersSelected == liters;
-                final label = liters == null ? 'All Sizes' : '$liters Liters';
+                final label = liters == null ? 'All Sizes' : '$liters L';
                 return ChoiceChip(
                   label: Text(label),
                   selected: active,
@@ -165,10 +163,16 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               ],
             ),
             Slider(
-              value: _maxPrice.clamp(50000, 100000),
-              min: 50000,
-              max: 100000,
-              divisions: 10,
+              value: _maxPrice.clamp(
+                appState.catalogMinPrice,
+                appState.catalogMaxPrice,
+              ),
+              min: appState.catalogMinPrice,
+              max: appState.catalogMaxPrice,
+              divisions: ((appState.catalogMaxPrice - appState.catalogMinPrice) /
+                      5000)
+                  .round()
+                  .clamp(1, 50),
               activeColor: FlowinColors.primary,
               onChanged: (v) => setState(() => _maxPrice = v),
             ),
